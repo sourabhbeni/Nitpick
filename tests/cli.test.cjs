@@ -75,6 +75,23 @@ test("CLI distinguishes incomplete reviews from findings and clean reviews", (t)
   assert.match(clean.stdout, /No real issues found/);
   assert.equal(clean.status, 0);
 
+  const geminiOnlyEnv = { ...env, GEMINI_API_KEY: "gemini-test-key" };
+  delete geminiOnlyEnv.AI_API_KEY;
+  const geminiOnly = spawnSync(process.execPath, ["--require", provider, cli], {
+    cwd,
+    encoding: "utf8",
+    timeout: 10_000,
+    env: {
+      ...geminiOnlyEnv,
+      STATUS: "200",
+      BODY: JSON.stringify({
+        choices: [{ message: { content: JSON.stringify({ summary: "Reviewed", findings: [] }) } }],
+      }),
+    },
+  });
+  assert.match(geminiOnly.stdout, /No real issues found/);
+  assert.equal(geminiOnly.status, 0);
+
   const partial = review([
     {
       file: "example.js",
