@@ -750,7 +750,7 @@ Usage: npx nitpick-cli [--base <ref>] [--model <name>]
   (no flags)     review all uncommitted changes (git diff HEAD)
   --base <ref>   review the current branch against <ref> (git diff <ref>...HEAD)
 
-Env: AI_BASE_URL, AI_API_KEY, NITPICK_MODEL
+Env: AI_BASE_URL, AI_API_KEY (or GEMINI_API_KEY), NITPICK_MODEL
 Exits with code 1 if any issue is found.`);
     return Promise.resolve();
   }
@@ -769,10 +769,10 @@ Exits with code 1 if any issue is found.`);
   }
 
   const baseURL = process.env.AI_BASE_URL || DEFAULT_BASE_URL;
-  const apiKey = process.env.AI_API_KEY || "";
+  const apiKey = process.env.AI_API_KEY || process.env.GEMINI_API_KEY || "";
   const model = opt("--model") || process.env.NITPICK_MODEL || DEFAULT_MODEL;
   if (!apiKey) {
-    console.error("Set AI_API_KEY to your provider key (Gemini, Groq, OpenRouter or a local Ollama).");
+    console.error("Set AI_API_KEY (or GEMINI_API_KEY) to your provider key (Gemini, Groq, OpenRouter or a local Ollama).");
     process.exit(2);
   }
 
